@@ -19,13 +19,13 @@
       type="text"
       placeholder="Search for a country..."
       class="search-input"
-      @input="handleSearch"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { debounce } from '../composables/useDebounce';
 
 const searchQuery = ref('');
 
@@ -33,9 +33,15 @@ const emit = defineEmits<{
   search: [query: string];
 }>();
 
-const handleSearch = () => {
-  emit('search', searchQuery.value);
-};
+// Debounced search function - waits 400ms after user stops typing
+const debouncedSearch = debounce((query: string) => {
+  emit('search', query);
+}, 400);
+
+// Watch for changes and trigger debounced search
+watch(searchQuery, () => {
+  debouncedSearch(searchQuery.value);
+});
 
 defineExpose({
   searchQuery,
