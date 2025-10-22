@@ -44,10 +44,14 @@
         <p>No countries found matching your criteria.</p>
       </div>
 
-      <!-- Load More Button -->
-      <div v-if="hasMore && !store.loading" class="load-more-container">
-        <button @click="loadMore" class="load-more-button shadow">Load More</button>
+      <!-- Loading More Indicator -->
+      <div v-if="hasMore && !store.loading" class="loading-more">
+        <div v-if="scrollLoading" class="spinner-small"></div>
+        <p v-if="scrollLoading" class="loading-text">Loading more...</p>
       </div>
+
+      <!-- Scroll Observer Target -->
+      <div ref="observerTarget" class="scroll-observer"></div>
     </div>
   </div>
 </template>
@@ -56,6 +60,7 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useCountriesStore } from '../stores/countries';
+import { useInfiniteScroll } from '../composables/useInfiniteScroll';
 import SearchBar from '../components/SearchBar.vue';
 import FilterDropdown from '../components/FilterDropdown.vue';
 import SortDropdown from '../components/SortDropdown.vue';
@@ -68,8 +73,9 @@ const router = useRouter();
 
 const searchBarRef = ref<InstanceType<typeof SearchBar> | null>(null);
 const selectedRegion = ref('');
-const itemsPerPage = 20;
+const itemsPerPage = 12;
 const currentPage = ref(1);
+const scrollLoading = ref(false);
 
 const regionOptions = [
   { label: 'All Regions', value: '' },
@@ -86,8 +92,18 @@ const hasMore = computed(() => {
 });
 
 const loadMore = () => {
-  currentPage.value++;
+  if (!hasMore.value || store.loading) return;
+
+  scrollLoading.value = true;
+
+  setTimeout(() => {
+    currentPage.value++;
+    scrollLoading.value = false;
+  }, 300);
 };
+
+// Infinite scroll
+const { observerTarget } = useInfiniteScroll(loadMore, { threshold: 500 });
 
 // Sync URL query params with filters
 const syncFiltersFromURL = () => {
@@ -254,6 +270,35 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   margin-top: var(--spacing-xl);
+}
+
+.loading-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg) 0;
+  min-height: 80px;
+}
+
+.spinner-small {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-background);
+  border-top-color: var(--color-text);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-text {
+  font-size: 0.875rem;
+  color: var(--color-text-light);
+}
+
+.scroll-observer {
+  height: 1px;
+  visibility: hidden;
 }
 
 @keyframes spin {
