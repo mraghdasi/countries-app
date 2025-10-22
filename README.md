@@ -4,7 +4,7 @@ A modern, fully-featured web application built with Vue 3, TypeScript, and the C
 
 ## Live Demo
 
-🚀 [View Live Demo](#) _(Link will be added after deployment)_
+🚀 [View Live Demo](https://countries-app-seven-pi.vercel.app/) _(https://countries-app-seven-pi.vercel.app/)_
 
 ## Features
 
