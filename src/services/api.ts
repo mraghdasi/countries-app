@@ -5,7 +5,12 @@ const BASE_URL = 'https://restcountries.com/v3.1';
 export class CountriesAPI {
   private static async fetchWithErrorHandling<T>(url: string): Promise<T> {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -19,24 +24,9 @@ export class CountriesAPI {
   }
 
   static async getAllCountries(): Promise<Country[]> {
-    const fields = [
-      'name',
-      'capital',
-      'region',
-      'subregion',
-      'population',
-      'flags',
-      'cca3',
-      'cca2',
-      'languages',
-      'currencies',
-      'borders',
-      'tld',
-      'area'
-    ].join(',');
-
+    // Fetch all countries - the API doesn't consistently support fields parameter
     return this.fetchWithErrorHandling<Country[]>(
-      `${BASE_URL}/all?fields=${fields}`
+      `${BASE_URL}/independent?status=true`
     );
   }
 
